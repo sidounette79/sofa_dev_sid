@@ -26,30 +26,6 @@ msgstr ""
 msgid "...and {remainingErrors} more"
 msgstr "...and {remainingErrors} more"
 
-#: apps/web/src/components/dashboard/recent-watches-section.tsx
-msgid "Could not load this list."
-msgstr ""
-
-#: apps/web/src/components/dashboard/now-playing-section.tsx
-msgid "Emby live"
-msgstr ""
-
-#: apps/web/src/components/dashboard/recent-watches-section.tsx
-msgid "Last watched films"
-msgstr ""
-
-#: apps/web/src/components/dashboard/recent-watches-section.tsx
-msgid "Last watched series"
-msgstr ""
-
-#: apps/web/src/components/dashboard/recent-watches-section.tsx
-msgid "Tap to enlarge"
-msgstr ""
-
-#: apps/web/src/components/dashboard/recent-watches-section.tsx
-msgid "Yesterday"
-msgstr ""
-
 #. placeholder {0}: systemHealth.data.imageCache.imageCount
 #: apps/native/src/app/(tabs)/(settings)/index.tsx
 msgid "{0, plural, one {# image} other {# images}}"
@@ -178,14 +154,13 @@ msgstr "{count, plural, one {# ep} other {# eps}}"
 #~ msgid "{count} ep{suffix}"
 #~ msgstr "{count} ep{suffix}"
 
+#: apps/web/src/components/dashboard/recent-watches-section.tsx
+#~ msgid "{days}d ago"
+#~ msgstr ""
+
 #: apps/web/src/components/settings/system-health-section.tsx
 #~ msgid "{healthyCount} of {0} jobs healthy"
 #~ msgstr ""
-
-#. placeholder {days}: days
-#: apps/web/src/components/dashboard/recent-watches-section.tsx
-msgid "{days}d ago"
-msgstr ""
 
 #: apps/web/src/components/settings/system-health-section.tsx
 msgid "{healthyCount} of {activeJobCount} jobs healthy"
@@ -1033,6 +1008,10 @@ msgstr ""
 msgid "Could not load person details"
 msgstr ""
 
+#: apps/web/src/components/dashboard/recent-watches-section.tsx
+msgid "Could not load this list."
+msgstr ""
+
 #: apps/native/src/app/title/[id].tsx
 msgid "Could not load title details"
 msgstr "Could not load title details"
@@ -1312,6 +1291,10 @@ msgstr "Emby libraries saved"
 #: apps/web/src/components/settings/system-health-section.tsx
 msgid "Emby library scan"
 msgstr "Emby library scan"
+
+#: apps/web/src/components/dashboard/now-playing-section.tsx
+msgid "Emby live"
+msgstr ""
 
 #: apps/web/src/components/settings/integration-card.tsx
 msgid "Emby username (for Now Playing)"
@@ -2161,6 +2144,14 @@ msgstr "Last watched"
 #: apps/web/src/components/library/library-toolbar.tsx
 msgid "Last Watched"
 msgstr "Last Watched"
+
+#: apps/web/src/components/dashboard/recent-watches-section.tsx
+msgid "Last watched films"
+msgstr ""
+
+#: apps/web/src/components/dashboard/recent-watches-section.tsx
+msgid "Last watched series"
+msgstr ""
 
 #: apps/native/src/app/(tabs)/(library)/_layout.tsx
 #: apps/native/src/app/(tabs)/(library)/_layout.tsx
@@ -4122,6 +4113,10 @@ msgstr "Switch to {name}"
 msgid "Takes effect after restarting the app"
 msgstr "Takes effect after restarting the app"
 
+#: apps/web/src/components/dashboard/recent-watches-section.tsx
+msgid "Tap to enlarge"
+msgstr ""
+
 #: apps/native/src/app/+not-found.tsx
 msgid "The page you're looking for doesn't exist."
 msgstr ""
@@ -4687,6 +4682,13 @@ msgstr "Watch next episode"
 #~ msgid "Watched — Still Available"
 #~ msgstr "Watched — Still Available"
 
+#. placeholder {0}: episodeWatchDates[ep.id].length
+#. placeholder {0}: movieWatchDates.length
+#: apps/web/src/components/titles/title-actions.tsx
+#: apps/web/src/components/titles/title-seasons.tsx
+msgid "Watched {0} times:"
+msgstr "Watched {0} times:"
+
 #: apps/native/src/components/titles/season-accordion.tsx
 #: apps/native/src/lib/title-actions.ts
 #: apps/web/src/components/titles/use-title-actions.ts
@@ -4728,6 +4730,11 @@ msgstr ""
 #: apps/native/src/components/titles/season-accordion.tsx
 msgid "Watched S{sNum} E{eNum}"
 msgstr "Watched S{sNum} E{eNum}"
+
+#: apps/web/src/components/titles/title-actions.tsx
+#: apps/web/src/components/titles/title-seasons.tsx
+msgid "Watched:"
+msgstr "Watched:"
 
 #: apps/native/src/app/(tabs)/(home)/upcoming.tsx
 #: apps/native/src/app/(tabs)/(library)/index.tsx
@@ -4824,6 +4831,10 @@ msgstr "Year"
 #: apps/web/src/components/library/library-filters.tsx
 #~ msgid "Year to"
 #~ msgstr "Year to"
+
+#: apps/web/src/components/dashboard/recent-watches-section.tsx
+#~ msgid "Yesterday"
+#~ msgstr ""
 
 #: apps/web/src/components/settings/playback-device-selector.tsx
 msgid "You can pick up to {MAX_FAVORITE_DEVICES} devices"

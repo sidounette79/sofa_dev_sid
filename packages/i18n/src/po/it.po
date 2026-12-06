@@ -1004,6 +1004,10 @@ msgstr "Impossibile caricare le integrazioni"
 msgid "Could not load person details"
 msgstr "Impossibile caricare i dettagli della persona"
 
+#: apps/web/src/components/dashboard/recent-watches-section.tsx
+msgid "Could not load this list."
+msgstr ""
+
 #: apps/native/src/app/title/[id].tsx
 msgid "Could not load title details"
 msgstr "Impossibile caricare i dettagli del titolo"
@@ -1282,6 +1286,10 @@ msgstr ""
 
 #: apps/web/src/components/settings/system-health-section.tsx
 msgid "Emby library scan"
+msgstr ""
+
+#: apps/web/src/components/dashboard/now-playing-section.tsx
+msgid "Emby live"
 msgstr ""
 
 #: apps/web/src/components/settings/integration-card.tsx
@@ -2131,6 +2139,14 @@ msgstr ""
 
 #: apps/web/src/components/library/library-toolbar.tsx
 msgid "Last Watched"
+msgstr ""
+
+#: apps/web/src/components/dashboard/recent-watches-section.tsx
+msgid "Last watched films"
+msgstr ""
+
+#: apps/web/src/components/dashboard/recent-watches-section.tsx
+msgid "Last watched series"
 msgstr ""
 
 #: apps/native/src/app/(tabs)/(library)/_layout.tsx
@@ -4093,6 +4109,10 @@ msgstr "Passa a {name}"
 msgid "Takes effect after restarting the app"
 msgstr "Avrà effetto dopo il riavvio dell'app"
 
+#: apps/web/src/components/dashboard/recent-watches-section.tsx
+msgid "Tap to enlarge"
+msgstr ""
+
 #: apps/native/src/app/+not-found.tsx
 msgid "The page you're looking for doesn't exist."
 msgstr "La pagina che stai cercando non esiste."
@@ -4658,6 +4678,13 @@ msgstr ""
 #~ msgid "Watched — Still Available"
 #~ msgstr ""
 
+#. placeholder {0}: episodeWatchDates[ep.id].length
+#. placeholder {0}: movieWatchDates.length
+#: apps/web/src/components/titles/title-actions.tsx
+#: apps/web/src/components/titles/title-seasons.tsx
+msgid "Watched {0} times:"
+msgstr ""
+
 #: apps/native/src/components/titles/season-accordion.tsx
 #: apps/native/src/lib/title-actions.ts
 #: apps/web/src/components/titles/use-title-actions.ts
@@ -4699,6 +4726,11 @@ msgstr "Visto S{seasonNum} E{epNum}"
 #: apps/native/src/components/titles/season-accordion.tsx
 msgid "Watched S{sNum} E{eNum}"
 msgstr "Segnato S{sNum} E{eNum} come visto"
+
+#: apps/web/src/components/titles/title-actions.tsx
+#: apps/web/src/components/titles/title-seasons.tsx
+msgid "Watched:"
+msgstr ""
 
 #: apps/native/src/app/(tabs)/(home)/upcoming.tsx
 #: apps/native/src/app/(tabs)/(library)/index.tsx
