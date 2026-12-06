@@ -35,6 +35,8 @@ export function useTitleUserInfo() {
     userRating: data?.rating ?? 0,
     episodeWatches: data?.episodeWatches ?? [],
     rewatchedEpisodeIds: data?.rewatchedEpisodeIds ?? [],
+    movieWatchDates: data?.movieWatchDates ?? [],
+    episodeWatchDates: data?.episodeWatchDates ?? {},
     requestedAt: data?.requestedAt ?? null,
     embyStatus: data?.embyStatus ?? null,
   };

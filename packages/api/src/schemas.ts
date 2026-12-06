@@ -614,6 +614,12 @@ export const UserInfoOutput = z
     rewatchedEpisodeIds: z
       .array(z.string())
       .describe("IDs of episodes watched in 2+ distinct rewatch cycles"),
+    movieWatchDates: z
+      .array(z.coerce.date())
+      .describe("Every date this movie was watched by the user, newest first"),
+    episodeWatchDates: z
+      .record(z.string(), z.array(z.coerce.date()))
+      .describe("Every date each episode was watched by the user (all cycles), newest first"),
     requestedAt: z.coerce
       .date()
       .nullable()

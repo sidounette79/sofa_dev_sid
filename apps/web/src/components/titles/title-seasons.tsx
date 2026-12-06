@@ -82,7 +82,7 @@ export function TitleSeasons({
 } = {}) {
   const { t } = useLingui();
   const { seasons, setSeasons, watchingEp } = useTitleContext();
-  const { episodeWatches, rewatchedEpisodeIds, userStatus } = useTitleUserInfo();
+  const { episodeWatches, rewatchedEpisodeIds, episodeWatchDates, userStatus } = useTitleUserInfo();
 
   // When seasons are streamed via Suspense, sync them into context
   useEffect(() => {
@@ -394,6 +394,16 @@ export function TitleSeasons({
                                 {ep.airDate && ep.runtimeMinutes ? " · " : ""}
                                 {ep.runtimeMinutes ? `${ep.runtimeMinutes}m` : ""}
                               </p>
+                              {(episodeWatchDates[ep.id]?.length ?? 0) > 0 && (
+                                <p className="text-status-completed text-xs">
+                                  {episodeWatchDates[ep.id].length > 1 ? (
+                                    <Trans>Watched {episodeWatchDates[ep.id].length} times:</Trans>
+                                  ) : (
+                                    <Trans>Watched:</Trans>
+                                  )}{" "}
+                                  {episodeWatchDates[ep.id].map((d) => formatShortDate(d)).join(" · ")}
+                                </p>
+                              )}
                               {ep.overview && (
                                 <p
                                   className={`text-muted-foreground/70 mt-1 text-xs leading-relaxed ${isExpanded ? "" : "line-clamp-2"}`}

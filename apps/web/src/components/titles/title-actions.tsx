@@ -24,13 +24,14 @@ import { RematchDialog } from "./rematch-dialog";
 import { RequestDialog } from "./request-dialog";
 import { StarRating } from "./star-rating";
 import { StatusButton } from "./status-button";
+import { formatShortDate } from "@sofa/i18n/format";
 import { useTitleContext, useTitleUserInfo } from "./title-context";
 import { useTitleActions } from "./use-title-actions";
 
 export function TitleActions({ isAdmin }: { isAdmin: boolean }) {
   const { t } = useLingui();
   const { titleId, titleType, seasons } = useTitleContext();
-  const { userStatus, userRating, requestedAt, embyStatus } = useTitleUserInfo();
+  const { userStatus, userRating, requestedAt, embyStatus, movieWatchDates } = useTitleUserInfo();
   const { handleStatusChange, handleRating, handleWatchMovie, handleUnwatchMovie, handleRewatch } =
     useTitleActions();
   const isMovieWatched = userStatus === "completed";
@@ -166,6 +167,16 @@ export function TitleActions({ isAdmin }: { isAdmin: boolean }) {
             </Fragment>
           )}
         </Button>
+      )}
+      {titleType === "movie" && movieWatchDates.length > 0 && (
+        <p className="text-status-completed w-full text-xs">
+          {movieWatchDates.length > 1 ? (
+            <Trans>Watched {movieWatchDates.length} times:</Trans>
+          ) : (
+            <Trans>Watched:</Trans>
+          )}{" "}
+          {movieWatchDates.map((d) => formatShortDate(d)).join(" · ")}
+        </p>
       )}
     </div>
   );

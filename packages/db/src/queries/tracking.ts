@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNotNull, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 
 import { db } from "../client";
 import { deriveEmbyStatus } from "./emby-library";
@@ -539,11 +539,29 @@ export async function getUserTitleInfo(userId: string, titleId: string) {
     .having(sql`count(distinct ${userEpisodeWatches.cycle}) > 1`);
   const rewatchedEpisodeIds = rewatchedRows.map((w) => w.episodeId);
 
+  const movieWatchRows = await db
+    .select({ watchedAt: userMovieWatches.watchedAt })
+    .from(userMovieWatches)
+    .where(and(eq(userMovieWatches.userId, userId), eq(userMovieWatches.titleId, titleId)))
+    .orderBy(desc(userMovieWatches.watchedAt));
+
+  const episodeDateRows = await db
+    .select({ episodeId: userEpisodeWatches.episodeId, watchedAt: userEpisodeWatches.watchedAt })
+    .from(userEpisodeWatches)
+    .innerJoin(episodes, eq(userEpisodeWatches.episodeId, episodes.id))
+    .innerJoin(seasons, eq(episodes.seasonId, seasons.id))
+    .where(and(eq(userEpisodeWatches.userId, userId), eq(seasons.titleId, titleId)))
+    .orderBy(desc(userEpisodeWatches.watchedAt));
+  const episodeWatchDates: Record<string, Date[]> = {};
+  for (const row of episodeDateRows) (episodeWatchDates[row.episodeId] ??= []).push(row.watchedAt);
+
   return {
     status: info?.status ?? null,
     rating: info?.ratingStars ?? null,
     episodeWatches: watchedEpisodeIds,
     rewatchedEpisodeIds,
+    movieWatchDates: movieWatchRows.map((w) => w.watchedAt),
+    episodeWatchDates,
     requestedAt: requested?.requestedAt ?? null,
     embyStatus: deriveEmbyStatus(requested?.inEmbyLibrary ?? false, requested?.embyItemId ?? null),
   };
