@@ -38,7 +38,7 @@ async function requireUserId(c: {
     return null;
   }
 
-  const embyUser = await getEmbyUserFromToken(token);
+  const embyUser = await getEmbyUserFromToken(token, c.req.header("X-Emby-UserId"));
   if (!embyUser) {
     log.warn(`appel widget avec un jeton qu'Emby refuse (${token.slice(0, 6)}…)`);
     return null;

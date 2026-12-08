@@ -271,20 +271,29 @@ export interface EmbyNowPlayingSession {
  */
 export async function getEmbyUserFromToken(
   token: string,
+  userId?: string,
 ): Promise<{ id: string; name: string } | null> {
   if (!EMBY_URL || !token) return null;
-  try {
-    const response = await fetch(`${EMBY_URL}/Users/Me`, {
-      headers: { "X-Emby-Token": token },
-      signal: AbortSignal.timeout(EMBY_REQUEST_TIMEOUT_MS),
-    });
-    if (!response.ok) return null;
-    const user = (await response.json()) as { Id?: string; Name?: string };
-    if (!user.Id || !user.Name) return null;
-    return { id: user.Id, name: user.Name };
-  } catch {
-    return null;
+  // 08.12 : Emby 4.11 répond 500 à /Users/Me (constaté dans son journal) —
+  // aucun jeton n'était donc jamais reconnu. Avec l'id du compte, on lit
+  // /Users/{id} : Emby ne le sert qu'au propriétaire du jeton (ou admin).
+  const paths = userId && /^[0-9a-fA-F]{32}$/.test(userId)
+    ? [`/Users/${userId}`, "/Users/Me"]
+    : ["/Users/Me"];
+  for (const path of paths) {
+    try {
+      const response = await fetch(`${EMBY_URL}${path}`, {
+        headers: { "X-Emby-Token": token },
+        signal: AbortSignal.timeout(EMBY_REQUEST_TIMEOUT_MS),
+      });
+      if (!response.ok) continue;
+      const user = (await response.json()) as { Id?: string; Name?: string };
+      if (user.Id && user.Name) return { id: user.Id, name: user.Name };
+    } catch {
+      // essai suivant
+    }
   }
+  return null;
 }
 
 export async function verifyEmbyUserToken(token: string): Promise<string | null> {
