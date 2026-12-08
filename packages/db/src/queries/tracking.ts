@@ -643,3 +643,28 @@ export async function deleteAllEpisodeWatchesForTitle(
       ),
     );
 }
+
+/** 08.12, Sid — « vu +1 » dans CARBA TV : nombre de visionnages (tous cycles
+ * confondus) par épisode et par film Emby, pour ceux vus au moins 2 fois. Le
+ * plugin Playback Reporting d'Emby n'a pas la première passe ; Patoune TV,
+ * lui, l'a (imports, cycles précédents). */
+export async function getRewatchedEmbyItemCounts(userId: string): Promise<Record<string, number>> {
+  const out: Record<string, number> = {};
+  const eps = await db
+    .select({ embyItemId: episodes.embyItemId, n: sql<number>`count(*)::int` })
+    .from(userEpisodeWatches)
+    .innerJoin(episodes, eq(episodes.id, userEpisodeWatches.episodeId))
+    .where(and(eq(userEpisodeWatches.userId, userId), isNotNull(episodes.embyItemId)))
+    .groupBy(episodes.embyItemId)
+    .having(sql`count(*) > 1`);
+  for (const r of eps) if (r.embyItemId) out[r.embyItemId] = r.n;
+  const movies = await db
+    .select({ embyItemId: titles.embyItemId, n: sql<number>`count(*)::int` })
+    .from(userMovieWatches)
+    .innerJoin(titles, eq(titles.id, userMovieWatches.titleId))
+    .where(and(eq(userMovieWatches.userId, userId), isNotNull(titles.embyItemId)))
+    .groupBy(titles.embyItemId)
+    .having(sql`count(*) > 1`);
+  for (const r of movies) if (r.embyItemId) out[r.embyItemId] = r.n;
+  return out;
+}

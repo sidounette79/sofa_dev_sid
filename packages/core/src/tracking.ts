@@ -112,7 +112,20 @@ export async function logEpisodeWatch(
 
   // Find the title for this episode
   const titleId = await getEpisodeTitleId(episodeId);
-  const cycle = titleId ? await getTitleCycle(userId, titleId) : 1;
+  let cycle = titleId ? await getTitleCycle(userId, titleId) : 1;
+
+  // 08.12, Sid : Supernatural recommencée à zéro n'est jamais repassée en
+  // « En cours » — les lectures de la 2e passe s'empilaient dans le cycle 1
+  // d'une série « terminée ». Une lecture réelle (Emby/Jellyfin) d'un épisode
+  // déjà vu dans le cycle courant d'une série terminée = nouvelle passe : on
+  // ouvre le cycle suivant avant d'enregistrer.
+  if (titleId && (source === "emby" || source === "jellyfin")) {
+    const [current] = await getTitleStatus(userId, titleId);
+    if (current?.status === "completed") {
+      const already = await getExistingEpisodeWatchIds(userId, [episodeId], cycle);
+      if (already.has(episodeId)) cycle = await incrementTitleCycle(userId, titleId);
+    }
+  }
   await insertEpisodeWatch(userId, episodeId, now, source, cycle);
 
   if (!titleId) return;

@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import { getContinueWatchingFeed, getUpcomingFeed } from "@sofa/core/discovery";
 import { getEmbyUserFromToken } from "@sofa/core/emby";
 import { getUpcomingEpisodes } from "@sofa/db/queries/discovery";
+import { getRewatchedEmbyItemCounts } from "@sofa/db/queries/tracking";
 import { getEnabledEmbyIntegrationsWithUsername } from "@sofa/db/queries/integrations";
 import { createLogger } from "@sofa/logger";
 
@@ -77,6 +78,31 @@ function localDate(offsetDays = 0): string {
 }
 
 // "9-1-1 / S10E01 à voir – That Sinking Feeling / 6 épisodes non vus"
+// 08.12, Sid — CARBA TV : badge « vu +N » et reprise d'une série en cours de
+// revisionnage. Emby ne sait pas gérer la deuxième lecture (pas de cycle, pas
+// de PlayCount dans les listes) ; Patoune TV, si.
+app.get("/watch-stats", async (c) => {
+  const userId = await requireUserId(c);
+  if (!userId) return c.json({ error: "Invalid or missing Emby token" }, 401);
+  return c.json({ counts: await getRewatchedEmbyItemCounts(userId) });
+});
+
+// Prochain épisode du cycle COURANT d'une série (celui que Patoune TV affiche
+// dans « À voir »), identifié par l'id Emby de la série.
+app.get("/next-episode", async (c) => {
+  const userId = await requireUserId(c);
+  if (!userId) return c.json({ error: "Invalid or missing Emby token" }, 401);
+  const seriesEmbyItemId = c.req.query("seriesEmbyItemId");
+  if (!seriesEmbyItemId) return c.json({ error: "seriesEmbyItemId required" }, 400);
+  const feed = await getContinueWatchingFeed(userId);
+  const entry = feed.find((e) => e.title.embyItemId === seriesEmbyItemId);
+  return c.json({
+    embyItemId: entry?.nextEpisode?.embyItemId ?? null,
+    seasonNumber: entry?.nextEpisode?.seasonNumber ?? null,
+    episodeNumber: entry?.nextEpisode?.episodeNumber ?? null,
+  });
+});
+
 app.get("/continue-watching", async (c) => {
   const userId = await requireUserId(c);
   if (!userId) return c.json({ error: "Invalid or missing Emby token" }, 401);
