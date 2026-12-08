@@ -651,12 +651,12 @@ export async function deleteAllEpisodeWatchesForTitle(
 export async function getRewatchedEmbyItemCounts(userId: string): Promise<Record<string, number>> {
   const out: Record<string, number> = {};
   const eps = await db
-    .select({ embyItemId: episodes.embyItemId, n: sql<number>`count(*)::int` })
+    .select({ embyItemId: episodes.embyItemId, n: sql<number>`count(distinct ${userEpisodeWatches.cycle})::int` })
     .from(userEpisodeWatches)
     .innerJoin(episodes, eq(episodes.id, userEpisodeWatches.episodeId))
     .where(and(eq(userEpisodeWatches.userId, userId), isNotNull(episodes.embyItemId)))
     .groupBy(episodes.embyItemId)
-    .having(sql`count(*) > 1`);
+    .having(sql`count(distinct ${userEpisodeWatches.cycle}) > 1`);
   for (const r of eps) if (r.embyItemId) out[r.embyItemId] = r.n;
   const movies = await db
     .select({ embyItemId: titles.embyItemId, n: sql<number>`count(*)::int` })

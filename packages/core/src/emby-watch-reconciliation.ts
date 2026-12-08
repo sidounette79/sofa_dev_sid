@@ -138,6 +138,8 @@ export async function reconcileEmbyWatchStatus(): Promise<{
         const episode = episodeByEmbyItemId.get(embyItemId);
         if (!episode) continue;
         const currentCycle = currentCycleByTitleId.get(episode.titleId) ?? 1;
+        // 08.12 : le drapeau « vu » d'Emby date de la 1re passe ; en cycle 2+, seule une lecture réelle compte.
+        if (currentCycle > 1) continue;
         if (watchedCycleKeys.has(`${episode.episodeId}:${currentCycle}`)) continue;
         await logEpisodeWatch(userId, episode.episodeId, "emby");
         episodesBackfilledForUser++;
