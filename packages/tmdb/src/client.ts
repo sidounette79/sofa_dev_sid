@@ -242,7 +242,11 @@ function withEnglishOverviewFallback<T extends { overview?: string | null; trans
   data: T,
 ): T {
   if (data.overview) return data;
-  const fallback = findTranslatedOverview(data.translations, "en");
+  // 21.12, Sid : une autre variante française (fr-CA…) vaut mieux que
+  // l'anglais quand fr-FR est vide.
+  const fallback =
+    findTranslatedOverview(data.translations, "fr") ??
+    findTranslatedOverview(data.translations, "en");
   return fallback ? { ...data, overview: fallback } : data;
 }
 

@@ -78,6 +78,30 @@ import {
   generateTitlePosterThumbHash,
 } from "./thumbhash";
 
+// 21.12, Sid (« des films dont le résumé est en anglais alors qu'il est en
+// français dans Seerr ») : overviewFr n'est pas toujours français — la
+// synchro Emby y recopie le résumé d'Emby (emby-library.ts), qui est parfois
+// anglais, et il passait alors devant le résumé TMDB déjà en français.
+// Mesuré le 21.12 : 125 séries et 3 films dans ce cas. On garde le premier
+// texte qui n'a pas l'air anglais (comptage de petits mots courants), sinon
+// l'ancien ordre.
+const FR_WORDS = /\b(le|la|les|et|un|une|des|du|est|dans|qui|pour|sur|avec|son|sa|ses|au|aux)\b/gi;
+const EN_WORDS = /\b(the|and|with|his|her|who|of|to|is|in|for|their|from|this|that)\b/gi;
+const looksEnglish = (text: string) =>
+  (text.match(EN_WORDS)?.length ?? 0) > (text.match(FR_WORDS)?.length ?? 0);
+
+export function pickFrenchText(
+  preferred: string | null | undefined,
+  fallback: string | null | undefined,
+): string | null {
+  const a = preferred?.trim() ? preferred : null;
+  const b = fallback?.trim() ? fallback : null;
+  if (a && !looksEnglish(a)) return a;
+  if (b && !looksEnglish(b)) return b;
+  return a ?? b;
+}
+
+
 const log = createLogger("metadata");
 
 async function mapWithConcurrency<T, R>(
@@ -699,7 +723,7 @@ async function fetchSeasonsFromDb(titleId: string): Promise<Season[]> {
       // French (TVDB) takes priority over the TMDB text when present —
       // see packages/tvdb and hydrateFrenchEpisodeTranslations().
       name: ep.nameFr ?? ep.name,
-      overview: ep.overviewFr ?? ep.overview,
+      overview: pickFrenchText(ep.overviewFr, ep.overview),
       stillPath: tmdbImageUrl(ep.stillPath, "stills"),
       stillThumbHash: ep.stillThumbHash,
       airDate: ep.airDate,
@@ -1009,6 +1033,33 @@ export async function getOrFetchTitle(
     }
   }
 
+  // 21.12, Sid (« les recherches de films et séries… restent en anglais ») :
+  // un titre n'était lu sur TMDB qu'une fois ; s'il n'avait pas encore de
+  // résumé français ce jour-là, il restait en anglais pour toujours (~19 700
+  // titres, dont ~8 % ont aujourd'hui leur français sur TMDB). À l'ouverture
+  // de la fiche, on revérifie au plus une fois par semaine.
+  if (
+    pickFrenchText(title.overviewFr, title.overview) !== null &&
+    looksEnglish(pickFrenchText(title.overviewFr, title.overview) ?? "")
+  ) {
+    const lastMs = title.lastFetchedAt ? new Date(title.lastFetchedAt).getTime() : 0;
+    if (Date.now() - lastMs > 7 * 24 * 60 * 60 * 1000) {
+      try {
+        const fresh =
+          title.type === "movie"
+            ? await getMovieDetails(title.tmdbId)
+            : await getTvDetails(title.tmdbId);
+        const fr = fresh.overview?.trim();
+        const values: { lastFetchedAt: Date; overview?: string } = { lastFetchedAt: new Date() };
+        if (fr && !looksEnglish(fr)) values.overview = fr;
+        await updateTitleFields(title.id, values);
+        title = { ...title, ...values };
+      } catch (err) {
+        log.debug(`French overview refresh failed for ${id}:`, err);
+      }
+    }
+  }
+
   // For TV titles, hydrate seasons inline if needed
   let titleSeasons: Season[] = [];
   if (title.type === "tv") {
@@ -1050,7 +1101,7 @@ export async function getOrFetchTitle(
     title: title.title,
     originalTitle: title.originalTitle,
     // French (TVDB) over English (TMDB) — same convention as episode text.
-    overview: title.overviewFr ?? title.overview,
+    overview: pickFrenchText(title.overviewFr, title.overview),
     releaseDate: title.releaseDate,
     firstAirDate: title.firstAirDate,
     posterPath: resolvePosterUrl(tmdbImageUrl(title.posterPath, "posters"), title.embyItemId),

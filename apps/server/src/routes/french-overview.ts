@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 
-import { hydrateFrenchEpisodeTranslations } from "@sofa/core/metadata";
+import { hydrateFrenchEpisodeTranslations, pickFrenchText } from "@sofa/core/metadata";
 import { getTitleByTmdbIdAndType } from "@sofa/db/queries/metadata";
 import { findEpisodeBySeasonAndNumber, findSeasonByTitleAndNumber } from "@sofa/db/queries/title";
 import { createLogger } from "@sofa/logger";
@@ -56,7 +56,7 @@ app.get("/", async (c) => {
     // getOrFetchTitle's own "French (TVDB) over English (TMDB)" comment.
     return c.json({
       name: title.title,
-      overview: title.overviewFr ?? title.overview,
+      overview: pickFrenchText(title.overviewFr, title.overview),
     });
   }
 
@@ -69,7 +69,7 @@ app.get("/", async (c) => {
 
   return c.json({
     name: episodeRow?.nameFr ?? episodeRow?.name ?? null,
-    overview: episodeRow?.overviewFr ?? episodeRow?.overview ?? null,
+    overview: pickFrenchText(episodeRow?.overviewFr, episodeRow?.overview),
   });
 });
 
